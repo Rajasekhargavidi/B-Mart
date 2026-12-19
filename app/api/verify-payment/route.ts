@@ -1,0 +1,3 @@
+import {NextResponse} from "next/server";
+import {createHmac,timingSafeEqual} from "crypto";
+export async function POST(req:Request){try{const {razorpay_order_id,razorpay_payment_id,razorpay_signature}=await req.json();const secret=process.env.RAZORPAY_KEY_SECRET;if(!secret||!razorpay_order_id||!razorpay_payment_id||!razorpay_signature)return NextResponse.json({verified:false},{status:400});const expected=createHmac("sha256",secret).update(razorpay_order_id+"|"+razorpay_payment_id).digest("hex");const a=Buffer.from(expected),b=Buffer.from(String(razorpay_signature));const verified=a.length===b.length&&timingSafeEqual(a,b);return NextResponse.json({verified},{status:verified?200:400});}catch{return NextResponse.json({verified:false},{status:400});}}
